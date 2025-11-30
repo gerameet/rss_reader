@@ -1,0 +1,327 @@
+@startuml Subscription and Content System
+
+' done
+abstract class BaseResource {
+    # principal: Iprincipal
+    # authenticate(): boolean
+    # checkBaseFunction(baseFunction: BaseFunction): void
+    # hasBaseFunction(baseFunction: BaseFunction): boolean 
+}
+
+' done
+abstract class BaseDao {
+    + findByCriteria(): void
+    + findByCriteria(): List<T>
+    + findFirstByCriteria(criteria: C): T
+}
+
+' done
+class ArticleDao{
+    + create(article: Article): String 
+    + delete(id: String): void
+    + update(article: Article): Article 
+}
+
+' done
+class Article {
+    - id: String
+    - url: String
+    - baseUri: String
+    - title: String
+    - description: String
+    - enclosureUrl: String
+    - publicationDate: Date
+    - createDate: Date
+    - deleteDate: Date
+
+    + getId(): String
+    + setId(id: String): void
+    + setUrl(url: String): void
+    + setBaseUri(baseUri: String): void 
+    + getTitle(): String
+    + setTitle(title: String): void
+    + getDescription(): String
+    + setDescription(description: String): void
+    + setEnclosureUrl(enclosureUrl: String): void
+    + setPublicationDate(publicationDate: Date): void
+    + setCreateDate(createDate: Date): void
+    + setDeleteDate(deleteDate: Date): void
+}
+
+' done
+class AppContext {
+    - instance: AppContext
+    - eventBus: EventBus
+    - asyncEventBus: EventBus
+    - mailEventBus: EventBus
+    - feedService: FeedService
+
+    - AppContext():
+    + getInstance(): AppContext
+    + getEventBus(): EventBus
+    + getAsyncEventBus(): EventBus
+    + getFeedService(): FeedService
+}
+
+' done
+class SubscriptionResource {
+    + list(read: boolean): Response
+    + get(id: String, unread: boolean, limit: Integer, afterArticle: String): Response
+    + getSynchronization(id: String): Response
+    + add(url: String, title: String): Response
+    + update(id: String, title: String, categoryId: String, order: Integer): Response
+    + read(id: String): Response
+    + delete(id: String): Response
+    + importFile(fileBodyPart: FormDataBodyPart): Response
+    + export(): Response
+}
+
+' done
+class FeedSubscriptionDao {
+    + findByCriteria(): List<FeedSubscriptionDto>
+    + create(feedSubscription: FeedSubscription): String
+    + delete(id: String): void
+    + getFeedSubcription(id: String, userId: String): FeedSubscription
+    + updateUnreadCount(id: String, unreadCount: Integer): void
+}
+
+' done
+class FeedSubscriptionDto {
+    - id: String
+    - categoryId: String
+    - categoryParentId: String
+    - categoryName : String
+    - categoryFolded: boolean
+    - feedUrl: String
+
+    + getCategoryId(): String
+    + getCategoryParentId() : String
+    + getCategoryName(): String
+    + isCategoryFolded(): boolean
+    + getFeedUrl(): String
+}
+
+' done
+class FeedSubscriptionCriteria {
+    - id: String
+    - feedUrl: String
+    - userId: String
+    - feedUrl: String
+    - unRead: boolean
+
+    + setUnread(unread: boolean): boolean
+    + isUnread(): boolean
+    + setFeedUrl(feedUrl: String) : String
+    + setId(id: String): String
+}
+
+' done
+class CategoryDao {
+    + getCategory(id: String, userId: String): Category
+    + getRootCategory(userId: String): Category
+    + findSubCategory(parentId: String, userId: String): List<Category>
+}
+
+' done
+class Category {
+    - id: String
+    - name: String
+    - deleteDate: Date
+    - createDate: Date
+    - order: Integer
+    - folded: boolean
+
+    + setId(id: String): void
+    + getId(): String
+    + setDeleteDate(deleteDate: Date): void 
+    + setCreateDate(createDate: Date): void
+    + setName(name: String): void
+    + setOrder(order: Integer): void
+    + setFolded(folded: boolean): void
+}
+
+' done
+class UserArticleDao {
+    + markAsRead(criteria: UserArticleCriteria): void
+}
+
+' done
+class UserArticleDto {
+    - articleId: String
+    - articlePublicationTimestamp: Long
+
+    + getArticleId(): String
+    + getArticlePublicationTimestamp(): Date
+}
+
+' done
+class UserArticle {
+    - id: String
+    - userId : String
+    - articleId : String
+    - createDate : Date
+    - readDate : Date
+    - starredDate : Date
+
+    + getId() : String
+    + setId(id: String) : void
+    + setArticleId(articleId: String) : void
+    + setUserId(userId: String) : void
+    + setReadDate(readDate: Date) : void
+    + setStarredDate(starredDate: Date) : void
+}
+
+' done
+class FeedSynchronizationDao {
+    + create(feedSynchronization: 
+    FeedSynchronization)
+    + findByFeedId(feedID: String): 
+    List<FeedSynchronization>
+}
+
+' done
+class FeedSynchronization {
+    - id: String
+    - duration : Integer
+    - message: String
+    - createDate: Date
+
+    + isSuccess(): boolean
+    + getMessage(): String
+    + getDuration(): Integer
+    + getCreateDate(): Date
+}
+
+' done
+class FeedService {
+    + synchronize(url: String): Feed
+    + createInitialUserArticle(userId: String, feedsubscription:Feedsubscription): void
+}
+
+' done
+class FeedDao {
+    + create(feed: Feed): String
+    + update(feed: Feed): Feed
+    + delete(id: String): void
+    + getByRssUrl(rssUrl: String): Feed
+}
+
+' done
+class ValidationUtil {
+    + validateRequired(s: Object, name: String): void
+    + validateLength(s: String, name: String, lengthMin: Integer, 
+    lengthMax: Integer, nullable: boolean) : String
+    + validateHttpUrl(s: String, name: String): String
+}
+
+' done
+class UserDao {
+    + getById(id: String): User
+}
+
+
+' done
+class Feed {
+    - id: String
+    - url: String
+    - baseUri: String
+    - lanugage: String
+    - title: String
+    - description: String
+
+    - setUrl(url: String): void
+    + getUrl(): String
+    + setBaseUri(baseUri: String): void
+    + getBaseUri(): String
+    + setLanguage(language: String): void
+    + setTitle(title: String): void
+    + setDescription(description: String): void
+
+}
+
+' done
+class RssReader {
+    - content: String
+    - feed: Feed
+    - article: Article
+
+    + readRssFeed(is: InputStream): void
+    - initdFeed(): void
+    - validateFeed(): void
+    - getContent(): String 
+    + getFeed(): Feed
+    + getArticleList(): List<Article>
+}
+
+' done
+class FeedSubscription {
+    - id: String
+    - createDate: Date
+    - title: String
+    - categoryId: String
+    - feedId: String
+    - deleteDate: Date
+    - order: Integer
+
+    + setId(id: String): void 
+    + setCreateDate(createDate: Date): void
+    + getfeedId(): String 
+    + getId(): String
+    + getTitle(): String
+    + getCategoryId(): String
+    + setOrder(order: Integer): void
+    + setDeleteDate(deleteDate: Date): Date
+}
+
+class PaginatedList{
+    - {static} {final} DEFAULT_PAGE_SIZE: int = 10
+    - {static} {final} MAX_PAGE_SIZE: int = 100
+    + setResultCount( resultCount: Integer ): void
+    + {static} create(pageSize: Integer, offset: Integer): PaginatedList<E>
+}
+
+BaseResource <|-- SubscriptionResource
+BaseDao <|-- FeedSubscriptionDao
+' BaseDao <|-- CategoryDao
+BaseDao <|-- UserArticleDao
+' BaseDao <|-- FeedSynchronizationDao
+BaseDao <|-- FeedDao
+BaseDao <|-- UserDao
+BaseDao <|-- ArticleDao
+
+AppContext -- SubscriptionResource : provides context >
+AppContext -- FeedService : provides context >
+
+
+ArticleDao -- Article : manages >
+SubscriptionResource -- FeedSubscriptionDao : used everywhere >
+SubscriptionResource -- FeedSubscriptionCriteria : exports >
+SubscriptionResource -- PaginatedList:  > uses
+BaseDao -- PaginatedList : > uses
+ArticleDao -- PaginatedList: > uses
+FeedSubscriptionDao -- FeedSubscriptionDto : >
+FeedSubscriptionDao -- FeedSubscriptionCriteria : uses >
+FeedSubscriptionDao -- FeedSubscription : manages >
+SubscriptionResource -- CategoryDao : add/update >
+FeedSynchronization -- EntityManager : uses >
+CategoryDao -- Category : >
+Category "1" -- "*" FeedSubscription : contains >
+SubscriptionResource -- UserArticleDao : get/read >
+UserArticleDao -- UserArticleDto : >
+UserArticleDao -- UserArticle : manages >
+SubscriptionResource -- FeedSynchronizationDao : synchronize >
+FeedSynchronizationDao -- FeedSynchronization : manages >
+SubscriptionResource -- FeedService : add sub >
+FeedService -- ArticleDao : uses   >
+FeedService -- Feed : manages >
+FeedService -- FeedDao : uses >
+SubscriptionResource -- ValidationUtil : uses >
+SubscriptionResource -- UserDao : for import >
+' UserDao -- User : manages >
+' UserDao -- UserDto : creates >
+' UserDao -- UserCriteria : uses >
+
+RssReader -- Feed : creates >
+RssReader -- Article : creates >
+
+@enduml

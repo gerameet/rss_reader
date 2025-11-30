@@ -1,0 +1,308 @@
+@startuml FeedOrganization
+
+class BaseResource {
+    - HttpServletRequest request
+    - Principal principal
+    - Logger logger
+
+    # boolean authenticate()
+    # void checkBaseFunction(BaseFunction baseFunction)
+    # boolean hasBaseFunction(BaseFunction baseFunction)
+}
+
+class ArticleResource {
+    - ArticleService articleService
+    + Response read(String id)
+    + Response unread(String id)
+    + Response readMultiple(List<String> idList)
+    + Response unreadMultiple(List<String> idList)
+}
+
+class StarredResource {
+    - StarService starService
+    + Response get(Integer limit, String afterArticle)
+    + Response star(String id)
+    + Response unstar(String id)
+    + Response starMultiple(List<String> idList)
+    + Response unstarMultiple(List<String> idList)
+}
+
+class CategoryResource {
+    - CategoryService categoryService
+    + Response list()
+    + Response get(String id, boolean unread, Integer limit, String afterArticle)
+    + Response add(String name, String parentId) 
+    + Response delete(String id)
+    + Response read(String id)
+    + Response update(String id, String name, Integer order, Boolean folded)
+}
+
+class SearchResource {
+    - SearchService searchService
+
+    + Response search(String query, Integer offset, Integer limit)
+}
+
+
+class UserArticleDao {
+    + QueryParam getQueryParam(UserArticleCriteria, FilterCriteria)
+    + String create(UserArticle)
+    + UserArticle update(UserArticle)
+    + void markAsRead(UserArticleCriteria)
+    + void delete(String)
+    + UserArticle getUserArticle(String, String)
+}
+
+class UserArticleCriteria {
+    - String userId
+    - String feedId
+    - String articleId
+    - String userArticleId
+    - boolean subscribed
+    - boolean unread
+    - boolean starred
+    - String categoryId
+    + getter()
+    + setter()
+}
+
+class UserArticleDto {
+    - String id
+    - Long readTimestamp
+    - Long starTimestamp
+    - String feedTitle
+    - String feedSubscriptionId
+    - String feedSubscriptionTitle
+    - String articleId
+    - String articleUrl
+    - String articleTitle
+    - String articleDescription
+    + getter()
+    + setter()
+}
+
+
+class UserArticle {
+    - String id
+    - String userId
+    - String articleId
+    - Date createDate
+    - Date readDate
+    - Date starredDate
+    - Date deleteDate
+    + getter()
+    + setter()
+}
+
+
+
+
+class ArticleDao {
+    + QueryParam getQueryParam(ArticleCriteria, FilterCriteria)
+    + List<ArticleDto> findAll(ArticleCriteria)
+    + void create(Article)
+    + void update(Article)
+    + void delete(String)
+}
+
+class ArticleCriteria {
+    - String id
+    - String title
+    - String url
+    - String feedId
+    + getter()
+    + setter()
+}
+
+
+class ArticleDto {
+    - String id
+    - String url
+    - String title
+    - String description
+    - String feedId
+    + getter()
+    + setter()
+}
+
+
+class Article {
+    - String id
+    - String feedId
+    - String url
+    - String baseUri
+    - String title
+    - String description
+    + getter()
+    + setter()
+}
+
+class FeedSubscriptionDao {
+    + QueryParam getQueryParam(FeedSubscriptionCriteria, FilterCriteria)
+    + String create(FeedSubscription)
+    + FeedSubscription update(FeedSubscription)
+    + void updateUnreadCount(String, Integer)
+    + void reorder(FeedSubscription, int)
+    + void delete(String)
+    + FeedSubscription getFeedSubscription(String, String)
+    + List<FeedSubscription> findByCategory(String)
+    + int getCategoryCount(String, String)
+}
+
+class FeedSubscriptionCriteria {
+    - String id
+    - String userId
+    - String feedId
+    - String categoryId
+    - String feedUrl
+    - boolean unread
+    + getter()
+    + setter()
+}
+
+class FeedSubscriptionDto {
+    - String id
+    - String feedSubscriptionTitle
+    - String feedTitle
+    - String userId
+    - String feedId
+    - String feedRssUrl
+    - String feedDescription
+    - Integer unreadUserArticleCount
+    - String categoryId
+    - String categoryParentId
+    - String categoryName
+    - boolean categoryFolded
+    + getter()
+    + setter()
+}
+
+class FeedSubscription {
+    - String id
+    - String userId
+    - String feedId
+    - String categoryId
+    - String title
+    - Integer order
+    - Integer unreadCount
+    + getter()
+    + setter()
+}
+
+
+class CategoryDao {
+    + String create(Category)
+    + Category update(Category)
+    + void reorder(Category, int)
+    + void delete(String)
+    + Category getRootCategory(String)
+    + Category getCategory(String, String)
+    + int getCategoryCount(String, String)
+    + List<Category> findAllCategory(String)
+    + List<Category> findSubCategory(String, String)
+}
+
+class Category {
+    - String id
+    - String userId
+    - String parentId
+    - String name
+    - Integer order
+    - boolean folded
+    + getter()
+    + setter()
+}
+
+
+class PaginatedList<T> {
+    - int limit
+    - int offset
+    - int resultCount
+    - List<T> resultList
+    + getter()
+    + setter()
+}
+
+class ArticleAssembler {
+    + JSONObject asJson(UserArticleDto userArticle)
+}
+
+class IndexingService extends AbstractScheduledService {
+    - Logger log
+    - Directory directory
+    - DirectoryReader directoryReader
+    - String luceneStorageConfig
+    + IndexingService(String luceneStorageConfig)
+    + void startUp()
+    + void shutDown()
+    + void runOneIteration()
+    + Scheduler scheduler()
+    + PaginatedList<UserArticleDto> searchArticles(String searchQuery,Integer limit)
+    + void rebuildIndex()
+    + Directory getDirectory()
+    + DirectoryReader getDirectoryReader()
+}
+
+class ValidationUtil {
+    - static Pattern EMAIL_PATTERN
+    - static Pattern HTTP_URL_PATTERN
+    - static Pattern ALPHANUMERIC_PATTERN
+    + static void validateRequired(Object s, String name)
+    + static String validateLength(String s, String name, Integer lengthMin, Integer lengthMax)
+    + static String validateStringNotBlank(String s, String name)
+    + static void validateEmail(String s, String name)
+    + static String validateHttpUrl(String s, String name)
+    + static void validateAlphanumeric(String s, String name)
+    + static Date validateDate(String s, String name, boolean nullable)
+}
+
+
+BaseResource <|-- StarredResource : Inherits from
+BaseResource <|-- SearchResource : Inherits from
+BaseResource <|-- ArticleResource: Inherits from
+BaseResource <|-- CategoryResource: Inherits from
+
+
+ArticleResource --> ArticleDao : delegates
+
+ArticleResource --> FeedSubscriptionDao : delegates
+
+ArticleResource --> UserArticleDao: delegates
+
+StarredResource --> UserArticleDao : delegates
+StarredResource --> PaginatedList : utilizes
+
+
+CategoryResource --> CategoryDao : delegates
+
+CategoryResource --> FeedSubscriptionDao : delegates
+
+CategoryResource --> UserArticleDao : delegates
+
+CategoryResource --> PaginatedList : utilizes
+CategoryResource --> ArticleAssembler : utilizes
+CategoryResource --> ValidationUtil : utilizes
+
+
+SearchResource --> PaginatedList : utilizes
+SearchResource --> ValidationUtil : utilizes
+SearchResource --> ArticleAssembler : utilizes
+SearchResource -down-> IndexingService : utilizes
+
+
+ArticleDao --> ArticleDto : produces
+FeedSubscriptionDao --> FeedSubscriptionDto : produces
+UserArticleDao --> UserArticleDto: produces
+
+UserArticleDao --> UserArticleCriteria : applies
+ArticleDao --> ArticleCriteria : applies
+FeedSubscriptionDao --> FeedSubscriptionCriteria : applies
+
+UserArticleDao --> UserArticle : manages
+ArticleDao --> Article : manages
+FeedSubscriptionDao --> FeedSubscription : manages
+CategoryDao --> Category : manages
+
+
+
+@enduml
